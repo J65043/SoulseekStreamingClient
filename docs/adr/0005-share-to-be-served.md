@@ -1,0 +1,9 @@
+# Share to be served: prominent local-library share, no leech-first default
+
+Although this is a *player* (ADR-0003: it never downloads into a library), we make **sharing** a first-class, prominent feature: the client shares a user-designated existing local music folder (one path setting, desktop-first) and, as a cross-platform baseline, in-memory-serves recently played **Track**s while they are still in the playback buffer. We do **not** ship a "leech-first" (download-only) default.
+
+We do this because the Soulseek network actively penalizes non-sharers: active and high-tier peers ban leechers, and the penalty falls hardest on exactly the FLAC/hi-res content this client targets, served by exactly the free-slot peers it depends on (community evidence: "share nothing and Soulseek technically works and practically crawls"; "getting banned by high-tier sharers can cut you off from certain files or file types (FLAC, etc.) completely"). Sharing an existing folder — no acquisition, no persisted media, so ADR-0003 holds — is the only thing that builds the ratio needed to be served; in-memory serving is ADR-0003-safe and free given the playback-buffer design.
+
+**Considered Options**: leech-first (simpler, no sharing machinery) — rejected because the network evidence says it crawls and gets banned for our target content; a time-limited disk cache of played tracks — rejected for the MVP because it re-opens ADR-0003's no-persist boundary; share an existing local folder (A) + in-memory baseline (C) — chosen because it builds real ratio with zero media persistence and works (C) on all targets.
+
+**Consequences**: on mobile (iOS/Android) the local-folder share is sandboxed away, so the client is C-only there and is best-effort/weaker, not parity with desktop. A live-network leecher-vs-share experiment is logged as a research ticket to confirm the prior.
